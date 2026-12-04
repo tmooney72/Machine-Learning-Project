@@ -1,10 +1,10 @@
 # DATA 471 Final Project — Task 12: Inside Airbnb Seattle
 
-Nightly USD price regression for Seattle Airbnb listings (evaluated by log MSE). All models and preprocessing steps are trained from scratch on the provided course data with fixed seed `471`.
+Nightly USD price regression for Seattle Airbnb listings (evaluated by log MSE). All models and preprocessing steps are trained from the given data and it uses fixed seed `471`.
 
 ## Setup
 
-Requires Python 3.12+:
+This requires Python 3.12+:
 
 ```bash
 python3 -m venv .venv
@@ -12,7 +12,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Place the Task 12 data files in `data/task12_airbnb_seattle/` (ignored by git):
+Place the Task 12 data files in `data/task12_airbnb_seattle/`:
 
 ```text
 data/task12_airbnb_seattle/
