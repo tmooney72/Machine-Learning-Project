@@ -1,0 +1,17 @@
+{
+  "best_cb6_l2": 12.0,
+  "best_cb8_l2": 12.0,
+  "best_hgb_leaves": 63,
+  "best_hgb_l2": 1.0,
+  "blend_weights": {
+    "catboost_d6": 0.0905238213897403,
+    "catboost_d8": 0.08506577514487083,
+    "catboost_huber": 0.03342457361085453,
+    "hist_gbdt_63": 0.18141545515430257,
+    "hist_gbdt_31": 0.16889368984092815,
+    "extra_trees": 0.26874372758402254,
+    "mlp_compact": 0.17193295727528113
+  },
+  "oof_blend_log_mse": 0.11761104192457597,
+  "dev_blend_log_mse": 0.12029467856542961
+}

@@ -1,0 +1,15 @@
+{
+  "fit_on": "train+dev",
+  "n_rows": 5872,
+  "random_state": 471,
+  "model_size_mb": 67.02,
+  "blend_weights": {
+    "catboost_d6": 0.07326951921237589,
+    "catboost_d8": 0.1156036225452186,
+    "catboost_huber": 0.10413374598798633,
+    "hist_gbdt_63": 0.24969827939182754,
+    "hist_gbdt_31": 0.10040994713298429,
+    "extra_trees": 0.20583582666215697,
+    "mlp_compact": 0.15104905906745053
+  }
+}
