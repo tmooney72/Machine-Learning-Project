@@ -5,10 +5,10 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-DEFAULT_DATA_DIR = Path("data/task12_airbnb_seattle")
+defaultDataDir = Path("data/task12_airbnb_seattle")
 
 # default column names from feature_names.txt
-FEATURE_NAMES = [
+defaultFeatureNames = [
     "latitude",
     "longitude",
     "minimum_nights",
@@ -59,17 +59,17 @@ FEATURE_NAMES = [
     "neighbourhood_group_cleansed=West Seattle",
 ]
 
-def load_feature_names(path=None):
+def loadFeatureNames(path=None):
     if path is not None and Path(path).exists():
         with open(path, "r", encoding="utf-8") as f:
             names = [line.strip() for line in f if line.strip()]
         if len(names) == 48:
             return names
-    return list(FEATURE_NAMES)
+    return list(defaultFeatureNames)
 
-def load_x(path, feature_names=None):
-    # read numeric .X file
-    names = feature_names or FEATURE_NAMES
+def loadX(path, featureNames=None):
+    # read the number table from a .X file
+    names = featureNames or defaultFeatureNames
     rows = []
     with open(path, "r", encoding="utf-8") as f:
         for line in f:
@@ -84,11 +84,11 @@ def load_x(path, feature_names=None):
         )
     return pd.DataFrame(arr, columns=names)
 
-def load_txt(path):
+def loadTxt(path):
     with open(path, "r", encoding="utf-8") as f:
         return [line.rstrip("\r\n") for line in f]
 
-def load_rt(path):
+def loadRt(path):
     vals = []
     with open(path, "r", encoding="utf-8") as f:
         for line in f:
@@ -97,41 +97,41 @@ def load_rt(path):
                 vals.append(float(stripped))
     return np.asarray(vals, dtype=np.float64)
 
-def load_split(data_dir, split):
-    # load X, txt, and RT (if it exists) for train/dev/test
-    base = Path(data_dir)
-    feat_names = load_feature_names(base / "feature_names.txt")
-    X_df = load_x(base / f"{split}.X", feat_names)
-    texts = load_txt(base / f"{split}.txt")
-    if len(X_df) != len(texts):
+def loadSplit(dataDir, split):
+    # load the X, txt, and RT files (RT only if it exists) for train/dev/test
+    base = Path(dataDir)
+    featNames = loadFeatureNames(base / "feature_names.txt")
+    xDf = loadX(base / f"{split}.X", featNames)
+    texts = loadTxt(base / f"{split}.txt")
+    if len(xDf) != len(texts):
         raise ValueError(
-            f"Row count mismatch in {split}: .X has {len(X_df)}, .txt has {len(texts)}"
+            f"Row count mismatch in {split}: .X has {len(xDf)}, .txt has {len(texts)}"
         )
-    rt_path = base / f"{split}.RT"
-    y = load_rt(rt_path) if rt_path.exists() else None
-    if y is not None and len(y) != len(X_df):
+    rtPath = base / f"{split}.RT"
+    y = loadRt(rtPath) if rtPath.exists() else None
+    if y is not None and len(y) != len(xDf):
         raise ValueError(
-            f"Row count mismatch in {split}: .X has {len(X_df)}, .RT has {len(y)}"
+            f"Row count mismatch in {split}: .X has {len(xDf)}, .RT has {len(y)}"
         )
-    return X_df, texts, y
+    return xDf, texts, y
 
-def log_mse(y_true_usd, y_pred_usd):
-    # log MSE metric (clip predictions at $1)
-    y_true = np.asarray(y_true_usd, dtype=np.float64)
-    y_pred = np.maximum(np.asarray(y_pred_usd, dtype=np.float64), 1.0)
-    return float(np.mean((np.log(y_true) - np.log(y_pred)) ** 2))
+def logMse(yTrueUsd, yPredUsd):
+    # average squared error of log prices (guesses below $1 count as $1)
+    yTrue = np.asarray(yTrueUsd, dtype=np.float64)
+    yPred = np.maximum(np.asarray(yPredUsd, dtype=np.float64), 1.0)
+    return float(np.mean((np.log(yTrue) - np.log(yPred)) ** 2))
 
-def log_mse_from_log(y_true_log, y_pred_log):
-    # same metric using log prices
-    y_true = np.asarray(y_true_log, dtype=np.float64)
-    y_pred = np.maximum(np.asarray(y_pred_log, dtype=np.float64), 0.0)
-    return float(np.mean((y_true - y_pred) ** 2))
+def logMseFromLog(yTrueLog, yPredLog):
+    # same score, but the inputs are already log prices
+    yTrue = np.asarray(yTrueLog, dtype=np.float64)
+    yPred = np.maximum(np.asarray(yPredLog, dtype=np.float64), 0.0)
+    return float(np.mean((yTrue - yPred) ** 2))
 
-def write_rt(path, y_pred_usd):
+def writeRt(path, yPredUsd):
     # write one price per line
-    preds = np.maximum(np.asarray(y_pred_usd, dtype=np.float64), 1.0)
-    out_path = Path(path)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as f:
+    preds = np.maximum(np.asarray(yPredUsd, dtype=np.float64), 1.0)
+    outPath = Path(path)
+    outPath.parent.mkdir(parents=True, exist_ok=True)
+    with open(outPath, "w", encoding="utf-8") as f:
         for val in preds:
             f.write(f"{val:.6f}\n")

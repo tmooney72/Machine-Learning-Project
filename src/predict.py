@@ -9,15 +9,15 @@ from pathlib import Path
 import joblib
 import numpy as np
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+repoRoot = Path(__file__).resolve().parent.parent
+if str(repoRoot) not in sys.path:
+    sys.path.insert(0, str(repoRoot))
 
-from src.data import load_rt, load_txt, load_x, log_mse, write_rt
+from src.data import loadRt, loadTxt, loadX, logMse, writeRt
 
 warnings.filterwarnings("ignore")
 
-DEFAULT_MODEL_PATH = REPO_ROOT / "models" / "submission_model.joblib"
+defaultModelPath = repoRoot / "models" / "submission_model.joblib"
 
 def main():
     parser = argparse.ArgumentParser(
@@ -29,11 +29,13 @@ def main():
     parser.add_argument(
         "--model",
         type=Path,
-        default=DEFAULT_MODEL_PATH,
+        default=defaultModelPath,
         help="Path to saved joblib model (default: models/submission_model.joblib).",
     )
     parser.add_argument(
         "--eval-rt",
+        dest="evalRt",
+        metavar="EVAL_RT",
         type=Path,
         default=None,
         help="Optional ground-truth .RT file to compute and report log MSE.",
@@ -45,28 +47,28 @@ def main():
         raise FileNotFoundError(f"Saved model not found: {args.model}")
 
     model = joblib.load(args.model)
-    X_raw = load_x(args.x)
-    texts = load_txt(args.txt)
-    if len(X_raw) != len(texts):
+    xRaw = loadX(args.x)
+    texts = loadTxt(args.txt)
+    if len(xRaw) != len(texts):
         raise ValueError(
-            f"Input row mismatch: {args.x} has {len(X_raw)} rows, {args.txt} has {len(texts)} lines."
+            f"Input row mismatch: {args.x} has {len(xRaw)} rows, {args.txt} has {len(texts)} lines."
         )
 
-    preds_usd = model.predict(X_raw, texts)
-    if len(preds_usd) != len(X_raw) or not np.all(np.isfinite(preds_usd)):
+    predsUsd = model.predict(xRaw, texts)
+    if len(predsUsd) != len(xRaw) or not np.all(np.isfinite(predsUsd)):
         raise RuntimeError("Invalid predictions produced (length mismatch or non-finite values).")
 
-    write_rt(args.out, preds_usd)
+    writeRt(args.out, predsUsd)
     elapsed = time.time() - t0
     print(
-        f"Wrote {len(preds_usd)} predictions to {args.out} in {elapsed:.2f}s "
-        f"(min=${preds_usd.min():.2f}, median=${np.median(preds_usd):.2f}, max=${preds_usd.max():.2f})."
+        f"Wrote {len(predsUsd)} predictions to {args.out} in {elapsed:.2f}s "
+        f"(min=${predsUsd.min():.2f}, median=${np.median(predsUsd):.2f}, max=${predsUsd.max():.2f})."
     )
 
-    if args.eval_rt is not None:
-        y_true = load_rt(args.eval_rt)
-        score = log_mse(y_true, preds_usd)
-        print(f"Evaluated against {args.eval_rt}: Log MSE = {score:.5f}")
+    if args.evalRt is not None:
+        yTrue = loadRt(args.evalRt)
+        score = logMse(yTrue, predsUsd)
+        print(f"Evaluated against {args.evalRt}: Log MSE = {score:.5f}")
 
 if __name__ == "__main__":
     main()
